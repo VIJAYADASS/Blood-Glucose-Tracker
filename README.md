@@ -477,6 +477,11 @@ previous-month report calculations. - Empty report responses.
 
 ---
 
+## 14. Application Screenshots
+
+### Dashboard
+![Blood Glucose Tracker Dashboard](screenshots/dashboard.png)... more images are added
+
 **Sweety -- Blood Glucose Tracker**
 
 A simple and secure application for managing daily blood glucose
