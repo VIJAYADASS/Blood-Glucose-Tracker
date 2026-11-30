@@ -1,6 +1,9 @@
-# Sweety – Blood Glucose Tracker
+# Sweety -- Blood Glucose Tracker
 
-A full-stack blood glucose tracking application that allows users to securely record, manage, and monitor their daily glucose measurements. It also provides daily, month-to-date, and monthly reports with visual glucose trends.
+A full-stack blood glucose tracking application that allows users to
+securely record, manage, and monitor their daily glucose measurements.
+It provides daily, month-to-date, and monthly reports with visual
+glucose trends.
 
 Built using **React.js, Node.js, Express.js, and PostgreSQL**.
 
@@ -17,9 +20,8 @@ Built using **React.js, Node.js, Express.js, and PostgreSQL**.
 ### Glucose Reading Management
 
 - Add daily glucose readings.
-- View all personal glucose readings.
-- Edit existing readings.
-- Delete readings.
+- View personal glucose readings.
+- Edit and delete readings.
 - Four predefined daily time slots.
 
 ### Reading Validation
@@ -36,8 +38,7 @@ Built using **React.js, Node.js, Express.js, and PostgreSQL**.
 - Month-to-date report.
 - Previous calendar month report.
 - Highest, lowest, and average glucose values.
-- Total reading count.
-- Daily reading details.
+- Total reading count and daily reading details.
 - Glucose trend visualizations.
 - Friendly empty states when no readings are available.
 
@@ -45,65 +46,56 @@ Built using **React.js, Node.js, Express.js, and PostgreSQL**.
 
 ### Frontend
 
-- React.js – User interface.
-- Vite – Frontend development and build tool.
-- Tailwind CSS – Styling.
-- React Router DOM – Application routing.
-- JavaScript – Application logic.
-- Fetch API – Backend communication.
+- React.js
+- Vite
+- Tailwind CSS
+- React Router DOM
+- JavaScript and Fetch API
 
 ### Backend
 
-- Node.js – JavaScript runtime.
-- Express.js – Backend framework.
-- PostgreSQL – Relational database.
-- pg – PostgreSQL database connection.
-- bcrypt – Password hashing.
-- JSON Web Token (JWT) – Authentication.
-- dotenv – Environment variable management.
-- CORS – Cross-origin resource sharing.
+- Node.js and Express.js
+- PostgreSQL and `pg`
+- bcrypt
+- JSON Web Token (JWT)
+- dotenv
+- CORS
 
 ### Development and Testing
 
-- Visual Studio Code.
-- Postman.
-- Git and GitHub.
+- Visual Studio Code
+- Postman
+- Git and GitHub
 
 ## 3. Project Structure
 
 ```text
 Blood Glucose/
-│
 ├── backend/
 │   ├── src/
 │   │   ├── config/
 │   │   │   └── db.js
-│   │   │
 │   │   ├── controllers/
 │   │   │   ├── authController.js
 │   │   │   ├── readingController.js
 │   │   │   └── reportController.js
-│   │   │
 │   │   ├── middleware/
 │   │   │   └── authMiddleware.js
-│   │   │
 │   │   ├── routes/
 │   │   │   ├── authRoutes.js
 │   │   │   ├── readingRoutes.js
 │   │   │   └── reportRoutes.js
-│   │   │
+│   │   ├── seeds/
+│   │   │   └── seed.js
 │   │   └── server.js
-│   │
-│   ├── .env
+│   ├── .env.example
 │   ├── .gitignore
 │   ├── package.json
 │   └── package-lock.json
-│
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
 │   │   │   └── ProtectedRoute.jsx
-│   │   │
 │   │   ├── pages/
 │   │   │   ├── Login.jsx
 │   │   │   ├── Signup.jsx
@@ -111,28 +103,24 @@ Blood Glucose/
 │   │   │   ├── AddReading.jsx
 │   │   │   ├── Readings.jsx
 │   │   │   └── Reports.jsx
-│   │   │
 │   │   ├── services/
 │   │   │   └── api.js
-│   │   │
 │   │   ├── App.jsx
 │   │   ├── main.jsx
 │   │   └── index.css
-│   │
 │   ├── package.json
 │   └── vite.config.js
-│
 └── README.md
 ```
 
 ## 4. Prerequisites
 
-Make sure you have installed:
+Install the following before running the project:
 
 - Node.js
 - npm
 - PostgreSQL
-- Postman (for API testing)
+- Postman (optional, for API testing)
 
 ## 5. Installation and Setup
 
@@ -143,7 +131,7 @@ git clone <your-repository-url>
 cd "Blood Glucose"
 ```
 
-### Step 2: Set up the backend
+### Step 2: Install backend dependencies
 
 ```bash
 cd backend
@@ -152,52 +140,118 @@ npm install
 
 ### Step 3: Configure environment variables
 
-Create a `.env` file inside the `backend` folder.
+Create a `.env` file inside the `backend` folder. You can use
+`.env.example` as a template.
 
 ```env
 PORT=5001
 
 DB_USER=your_database_user
 DB_HOST=localhost
-DB_NAME=your_database_name
+DB_NAME=sweety_db
 DB_PASSWORD=your_database_password
 DB_PORT=5432
 
-JWT_SECRET=your_secure_random_secret
+JWT_SECRET=replace_with_a_long_random_secret
 ```
 
-Replace the example values with your PostgreSQL credentials and a secure JWT secret.
+Update the values for your local PostgreSQL setup. Use a strong, private
+JWT secret.
 
-**Important:** Never commit your `.env` file or expose database credentials and JWT secrets.
+**Important:** Do not commit `.env` or expose database credentials or
+JWT secrets. Only commit `.env.example` with placeholder values.
 
-### Step 4: Configure PostgreSQL
+### Step 4: Create the PostgreSQL database and tables
 
-Create a PostgreSQL database and configure the required tables.
+Create the database (the example database name used above is
+`sweety_db`) in PostgreSQL:
 
-The application uses:
+```sql
+CREATE DATABASE sweety_db;
+```
 
-**Users table**
+Connect to the database:
 
-- id
-- name
-- email
-- password
+```bash
+psql -U your_database_user -d sweety_db
+```
 
-**Readings table**
+Then create the tables:
 
-- id
-- user_id
-- reading_date
-- time_slot
-- glucose_value
+```sql
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
-The readings table uses a foreign key to associate readings with users and a unique constraint to prevent duplicate time slots for the same user and date.
+CREATE TABLE readings (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    reading_date DATE NOT NULL,
+    time_slot VARCHAR(50) NOT NULL,
+    glucose_value INTEGER NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
-It also validates the allowed glucose range and supported time slots.
+    CONSTRAINT fk_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(id)
+        ON DELETE CASCADE,
 
-Make sure the database schema is created before starting the application.
+    CONSTRAINT unique_daily_slot
+        UNIQUE (user_id, reading_date, time_slot),
 
-### Step 5: Start the backend server
+    CONSTRAINT valid_glucose_value
+        CHECK (glucose_value >= 40 AND glucose_value <= 600),
+
+    CONSTRAINT valid_time_slot
+        CHECK (
+            time_slot IN (
+                'Morning (fasting)',
+                'After breakfast',
+                'After lunch',
+                'After dinner'
+            )
+        )
+);
+```
+
+These table definitions reflect the schema used by the application.
+Create the database and tables before running the backend or seed
+script.
+
+To leave the PostgreSQL prompt, enter:
+
+```text
+\q
+```
+
+### Step 5: Configure the demo data
+
+The backend includes a seed script that creates a demo account and
+sample glucose readings.
+
+From the `backend` folder, run:
+
+```bash
+npm run seed
+```
+
+The seed script reports that it creates a demo user and inserts 12
+sample readings.
+
+**Demo login credentials**
+
+- Email: `demo@bloodglucose.com`
+- Password: `Demo@12345`
+
+Use these credentials to explore the application. They are for
+demonstration and assessment purposes only. Do not use this demo
+password for a real account.
+
+### Step 6: Start the backend server
 
 From the `backend` folder:
 
@@ -211,9 +265,9 @@ The backend runs at:
 http://localhost:5001
 ```
 
-### Step 6: Set up the frontend
+### Step 7: Install and start the frontend
 
-Open a second terminal and navigate to the project folder.
+Open a second terminal at the project root:
 
 ```bash
 cd frontend
@@ -221,17 +275,12 @@ npm install
 npm run dev
 ```
 
-The frontend runs at the Vite development URL, usually:
-
-```text
-http://localhost:5173
-```
-
-Open that address in your browser.
+Open the Vite development URL shown in the terminal (usually
+`http://localhost:5173`) in your browser.
 
 ## 6. API Documentation
 
-Base URL:
+### Base URL
 
 ```text
 http://localhost:5001
@@ -239,16 +288,16 @@ http://localhost:5001
 
 ### Authentication APIs
 
-| Method | Endpoint           | Description             |
-| ------ | ------------------ | ----------------------- |
-| POST   | `/api/auth/signup` | Register a new user     |
-| POST   | `/api/auth/login`  | Log in an existing user |
+Method Endpoint Description
+
+---
+
+POST `/api/auth/signup` Register a new user
+POST `/api/auth/login` Log in an existing user
 
 Authentication endpoints do not require a JWT token.
 
-### Signup Request
-
-`POST /api/auth/signup`
+**Signup request** --- `POST /api/auth/signup`
 
 ```json
 {
@@ -258,9 +307,7 @@ Authentication endpoints do not require a JWT token.
 }
 ```
 
-### Login Request
-
-`POST /api/auth/login`
+**Login request** --- `POST /api/auth/login`
 
 ```json
 {
@@ -273,18 +320,18 @@ A successful login returns an authentication token.
 
 ### Reading APIs
 
-| Method | Endpoint            | Description                            |
-| ------ | ------------------- | -------------------------------------- |
-| POST   | `/api/readings`     | Add a glucose reading                  |
-| GET    | `/api/readings`     | Retrieve the logged-in user's readings |
-| PUT    | `/api/readings/:id` | Update a glucose reading               |
-| DELETE | `/api/readings/:id` | Delete a glucose reading               |
+Method Endpoint Description
+
+---
+
+POST `/api/readings` Add a glucose reading
+GET `/api/readings` Retrieve the logged-in user's readings
+PUT `/api/readings/:id` Update a glucose reading
+DELETE `/api/readings/:id` Delete a glucose reading
 
 All reading endpoints require JWT authentication.
 
-### Add Reading Request
-
-`POST /api/readings`
+**Add reading request** --- `POST /api/readings`
 
 ```json
 {
@@ -294,24 +341,31 @@ All reading endpoints require JWT authentication.
 }
 ```
 
-### Supported Time Slots
-
-- Morning (fasting)
-- After breakfast
-- After lunch
-- After dinner
+Supported time slots: - `Morning (fasting)` - `After breakfast` -
+`After lunch` - `After dinner`
 
 ### Reports APIs
 
-| Method | Endpoint                                     | Description                                       |
-| ------ | -------------------------------------------- | ------------------------------------------------- |
-| GET    | `/api/reports/daily?date=YYYY-MM-DD`         | Daily report                                      |
-| GET    | `/api/reports/month-to-date?date=YYYY-MM-DD` | First day of selected month through selected date |
-| GET    | `/api/reports/monthly?date=YYYY-MM-DD`       | Entire previous calendar month                    |
+---
+
+Method Endpoint Description
+
+---
+
+GET `/api/reports/daily?date=YYYY-MM-DD` Daily report
+
+GET `/api/reports/month-to-date?date=YYYY-MM-DD` First day of selected
+month through selected
+date
+
+GET `/api/reports/monthly?date=YYYY-MM-DD` Entire previous
+calendar month
+
+---
 
 All report endpoints require JWT authentication.
 
-### Example Report Request
+Example:
 
 ```text
 GET /api/reports/daily?date=2026-11-29
@@ -321,42 +375,38 @@ GET /api/reports/daily?date=2026-11-29
 
 The application uses JSON Web Tokens (JWT) to authenticate users.
 
-1. Users register with their name, email, and password.
-2. Passwords are hashed using bcrypt before being stored.
-3. Users log in with their registered credentials.
-4. The server generates a JWT token after successful authentication.
-5. Protected routes verify the token before allowing access.
+1.  Users register with their name, email, and password.
+2.  Passwords are hashed using bcrypt before being stored.
+3.  Users log in with their registered credentials.
+4.  The server generates a JWT token after successful authentication.
+5.  Protected routes verify the token before allowing access.
 
-Authorization header format:
+Send the token in the request header:
 
 ```text
 Authorization: Bearer <your_jwt_token>
 ```
 
 Each user's readings and reports are restricted to their own account.
+Authentication tokens expire after one day.
 
 ## 8. Validation Rules
 
-The application applies the following validation rules:
-
-- Glucose value is required.
-- Glucose value must be an integer.
-- Accepted glucose range is 40–600 mg/dL.
+- Glucose value is required and must be an integer.
+- Accepted glucose range is 40--600 mg/dL.
 - Reading date cannot be in the future.
 - Only one reading is allowed per time slot per day.
 - A maximum of four readings is allowed per day.
-- Only the owner of a reading can update or delete it.
 - Time slots must match one of the four supported values.
+- Only the owner of a reading can update or delete it.
 
 ## 9. Report Calculations
 
 ### Daily Report
 
 - Displays readings for the selected date.
-- Shows highest glucose value.
-- Shows lowest glucose value.
-- Calculates average glucose value.
-- Displays total readings.
+- Shows highest, lowest, and average glucose values.
+- Displays the total reading count.
 - Lists individual readings and their time slots.
 
 ### Month-to-Date Report
@@ -372,11 +422,9 @@ The application applies the following validation rules:
 
 ### Empty Reports
 
-When no readings are available for a selected period:
-
-- Highest, lowest, and average values are returned as null.
-- Total readings are returned as zero.
-- A friendly empty-state message is displayed.
+When no readings are available for a selected period: - Highest, lowest,
+and average values are returned as `null`. - Total readings are returned
+as zero. - A friendly empty-state message is displayed.
 
 Average glucose values are rounded to one decimal place.
 
@@ -384,49 +432,38 @@ Average glucose values are rounded to one decimal place.
 
 The API uses appropriate HTTP status codes.
 
-| Status Code | Description                                  |
-| ----------- | -------------------------------------------- |
-| 200         | Request successful                           |
-| 201         | Resource created successfully                |
-| 400         | Invalid request or validation error          |
-| 401         | Unauthorized or invalid authentication token |
-| 404         | Requested resource not found                 |
-| 500         | Internal server error                        |
+Status Code Description
+
+---
+
+200 Request successful
+201 Resource created successfully
+400 Invalid request or validation error
+401 Unauthorized or invalid authentication token
+404 Requested resource not found
+500 Internal server error
 
 ## 11. Testing
 
 The application has been manually tested using Postman and the browser.
+Automated tests have not been added.
 
-Testing includes:
+Manual testing included: - User signup and login. - JWT authentication
+and protected routes. - Adding, retrieving, updating, and deleting
+glucose readings. - Empty-field and glucose range validation. -
+Future-date restriction. - Duplicate time-slot prevention. - User data
+isolation using separate accounts. - Daily, month-to-date, and
+previous-month report calculations. - Empty report responses.
 
-- User signup and login.
-- JWT authentication.
-- Protected routes.
-- Adding glucose readings.
-- Retrieving user-specific readings.
-- Updating and deleting readings.
-- Empty-field validation.
-- Glucose value range validation.
-- Future-date restriction.
-- Duplicate time-slot prevention.
-- Maximum four readings per day.
-- User data isolation using separate accounts.
-- Daily report calculations.
-- Month-to-date report calculations.
-- Previous monthly report calculations.
-- Empty report responses.
-
-## 12. Assumptions and Design Decisions
+## 12. Notes: Assumptions and Design Decisions
 
 - Glucose values are measured in mg/dL.
 - Each user can access only their own readings.
 - Each day supports four predefined time slots.
 - Each time slot can contain only one reading per day for a user.
-- The maximum number of readings per day is four.
-- Future reading dates are not allowed.
 - Monthly reports refer to the complete previous calendar month.
 - Month-to-date reports include the selected date.
-- Empty reports return null summary values and zero total readings.
+- Empty reports return `null` summary values and zero total readings.
 - Passwords are stored as bcrypt hashes.
 - Authentication tokens expire after one day.
 
@@ -440,6 +477,7 @@ Testing includes:
 
 ---
 
-**Sweety – Blood Glucose Tracker**
+**Sweety -- Blood Glucose Tracker**
 
-A simple and secure application for managing daily blood glucose readings and understanding glucose measurement history.
+A simple and secure application for managing daily blood glucose
+readings and understanding glucose measurement history.
